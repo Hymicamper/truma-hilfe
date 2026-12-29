@@ -1,4 +1,4 @@
-const CACHE_NAME = 'truma-fehlercode-finder-v2';
+const CACHE_NAME = 'truma-fehlercode-finder-v3';
 const ASSETS = [
   './',
   './index.html',
