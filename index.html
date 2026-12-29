@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Truma Hilfe">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>Truma Combi 6 (CP Plus) – Fehlercode-Finder</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --warn-bg: #fef3c7;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.15);
+    }
+    header h1 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .search-box {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      letter-spacing: 1px;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+    button.clear-btn {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .info-banner {
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      color: #334155;
+    }
+    .result-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-left: 6px solid var(--primary);
+    }
+    .card.type-W {
+      border-left-color: var(--warn-border);
+    }
+    .card.type-E {
+      border-left-color: var(--err-border);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .code-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .badges-wrap {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .badge-W {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .badge-E {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+    .badge-dev {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .cause {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+    .solution {
+      font-size: 0.94rem;
+      color: #334155;
+    }
+    .solution ul {
+      margin-left: 18px;
+      margin-top: 4px;
+    }
+    .solution li {
+      margin-bottom: 4px;
+    }
+    .lockout-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .qr-section {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .qr-section h2 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+    .qr-section p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .qr-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .qr-input-group input {
+      font-size: 0.95rem;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: normal;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+    .qr-input-group input:focus {
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .qr-preview {
+      margin-top: 16px;
+      text-align: center;
+      padding: 16px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .qr-preview canvas {
+      max-width: 200px;
+      height: auto;
+      margin: 0 auto 8px auto;
+      display: block;
+    }
+    .qr-label {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #000;
+    }
+    .qr-sub {
+      font-size: 0.8rem;
+      color: #475569;
+    }
+    .no-results {
+      text-align: center;
+      padding: 24px;
+      background: var(--card);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .search-box, .info-banner, .result-count, #results, .qr-section h2, .qr-section p, .qr-input-group, .btn-print-hide {
+        display: none !important;
+      }
+      .qr-section {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+      }
+      .qr-preview {
+        border: 2px solid #000;
+        width: 240px;
+        margin: 20px auto;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Truma Combi (CP Plus)</h1>
+    <p>Erweiterter Offline Fehlercode-Finder (Gas &amp; Diesel)</p>
+  </header>
+
+  <div class="search-box">
+    <label for="codeInput">Fehlercode oder Stichwort eintippen (z. B. E517H, 517, FrostControl):</label>
+    <div class="input-row">
+      <input type="text" id="codeInput" placeholder="Code oder Begriff..." autocomplete="off">
+      <button class="clear-btn" id="clearBtn" type="button">Löschen</button>
+    </div>
+
+    <div class="filter-row" role="group" aria-label="Filter nach Gerät">
+      <button class="filter-btn active" data-filter="ALL">Alle (Gas &amp; Diesel)</button>
+      <button class="filter-btn" data-filter="GAS">Combi 4 / 6 (Gas)</button>
+      <button class="filter-btn" data-filter="DIESEL">Combi D 4 / D 6 (Diesel)</button>
+    </div>
+
+    <div class="quick-tags" aria-label="Häufige Codes">
+      <button class="tag" data-code="E517H">E517H</button>
+      <button class="tag" data-code="E112H">E112H</button>
+      <button class="tag" data-code="E607H">E607H</button>
+      <button class="tag" data-code="E632H">E632H</button>
+      <button class="tag" data-code="W17H">W17H</button>
+      <button class="tag" data-code="W408H">W408H</button>
+      <button class="tag" data-code="W412H">W412H</button>
+      <button class="tag" data-code="W255H">W255H</button>
+      <button class="tag" data-code="E621H">E621H</button>
+      <button class="tag" data-code="E122H">E122H</button>
+    </div>
+  </div>
+
+  <div class="info-banner">
+    <strong>Unterschied W &amp; E:</strong><br>
+    <strong>W (Warnung):</strong> Heizung läuft nach Behebung selbst wieder an.<br>
+    <strong>E (Fehler):</strong> Muss nach Behebung am <strong>CP Plus Drehknopf</strong> durch Drücken quittiert werden (bei Standby zuerst einmal drücken für Beleuchtung, dann zweites Mal zum Quittieren).
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+  <div id="results"></div>
+
+  <div class="qr-section">
+    <h2>QR-Code Etikett zum Ausdrucken</h2>
+    <p>Sobald du diese App online hochgeladen hast (z. B. GitHub Pages oder eigener Webspace), wird der Link hier automatisch erkannt. Erzeuge den QR-Code und drucke das Etikett für die Heizung aus.</p>
+    <div class="qr-input-group">
+      <input type="url" id="urlInput" placeholder="https://dein-name.github.io/truma-hilfe/">
+      <button class="btn-primary" id="genQrBtn" type="button">QR-Code aktualisieren</button>
+    </div>
+    <div class="qr-preview" id="printArea">
+      <canvas id="qrCanvas" width="200" height="200"></canvas>
+      <div class="qr-label">TRUMA COMBI HILFE</div>
+      <div class="qr-sub">Scannen für Fehlercode-Lösung</div>
+    </div>
+    <button class="btn-primary btn-print-hide" style="margin-top: 12px; background: #334155;" onclick="window.print()" type="button">Etikett drucken</button>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW Fehler:', err));
+  });
+}
+
+const ERROR_CODES = [
+  {
+    codes: ["E517H", "E507H", "E516H", "0517", "517", "507", "516"],
+    display: "E517H / E507H / E516H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Gaszufuhr unterbrochen / Kein Gas",
+    steps: [
+      "Prüfen, ob die Gasflasche voll und das Flaschenventil geöffnet ist.",
+      "Gas-Absperrhahn (Schnellschlussventil) im Fahrzeug prüfen.",
+      "Bei Kälte (unter 10 °C): Zu hoher Butan-Anteil im Gas oder vereister Gasdruckregler (EisEx einschalten, reines Propangas verwenden).",
+      "Falls ein Crash-Sensor (MonoControl / DuoControl CS) verbaut ist: Grünen Knopf am Regler kräftig eindrücken."
+    ],
+    lockout: "ACHTUNG: Wenn der Code blinkt, läuft eine 15-minütige Sperrzeit! CP Plus NICHT ausschalten und 12V nicht trennen, sonst startet der Timer neu. Erst nach 15 Min. durch Drücken des Drehknopfs quittieren."
+  },
+  {
+    codes: ["E112H", "E121H", "E202H", "E211H", "E212H", "112", "121", "202", "211", "212"],
+    display: "E112H / E121H / E202H / E211H / E212H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Flamme nicht erkannt, instabil oder Gasversorgung unterbrochen",
+    steps: [
+      "Gasflasche, Flaschenventil und Gas-Absperrhahn im Innenraum öffnen.",
+      "Verbrennungsluftzufuhr und Abgaskamin außen auf Verstopfung (Schnee, Eis, Laub, Kaminabdeckung) prüfen.",
+      "Bei niedrigen Temperaturen Propangas statt Butan verwenden und Reglerheizung (EisEx) einschalten.",
+      "Fehler am CP Plus Drehknopf quittieren."
+    ]
+  },
+  {
+    codes: ["W408H", "408"],
+    display: "W408H",
+    type: "W",
+    device: "GAS",
+    deviceLabel: "Combi E (Gas/Elektro)",
+    title: "Gasversorgung im Mischbetrieb unterbrochen",
+    steps: [
+      "Im Mischbetrieb (Gas + 230V) fehlt Gas – die Heizung läuft aktuell nur noch elektrisch weiter.",
+      "Gasflasche öffnen bzw. wechseln und Gaszufuhr sicherstellen.",
+      "Am CP Plus auf reinen Gasbetrieb umstellen, den dann erscheinenden Gasfehler (z. B. E507H / E516H) quittieren und anschließend wieder in den Mischbetrieb wechseln."
+    ]
+  },
+  {
+    codes: ["E607H", "607"],
+    display: "E607H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Zu viele Fehlstarts / Sperrzeit aktiv (mehr als 4x quittiert)",
+    steps: [
+      "Ein Fehler wurde innerhalb von 15 Minuten mehr als 4-mal quittiert.",
+      "Zuerst die eigentliche Ursache (meist Gaszufuhr oder Luftzufuhr) beheben."
+    ],
+    lockout: "15 Minuten warten, während das CP Plus eingeschaltet bleibt. Danach einmalig am Drehknopf quittieren."
+  },
+  {
+    codes: ["E632H", "W419H", "632", "419"],
+    display: "E632H / W419H",
+    type: "E",
+    device: "BOTH",
+    deviceLabel: "Combi E (230V)",
+    title: "Überhitzungsschutz 230V-Heizstab ausgelöst",
+    steps: [
+      "Oft ausgelöst, weil der Boiler im Elektro- oder Mix-Betrieb ohne Wasser betrieben wurde.",
+      "Heizung komplett abkühlen lassen und Wasseranlage befüllen (entlüften).",
+      "Reset-Knopf direkt am Heizgerät drücken (sitzt zwischen den beiden 230V-Anschlüssen unter der Abdeckung, vorsichtig mit Stift eindrücken)."
+    ],
+    lockout: "Vor dem Öffnen der Abdeckung am Heizgerät unbedingt 230V-Landstrom trennen!"
+  },
+  {
+    codes: ["W17H", "W401H", "0017", "17", "401"],
+    display: "W17H / W401H",
+    type: "W",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Wasserübertemperatur / Warmwasserbetrieb mit leerem Boiler",
+    steps: [
+      "Heizung wurde im Sommerbetrieb (Warmwasser) ohne Wasser im Boiler gestartet.",
+      "Heizung ausschalten und abkühlen lassen.",
+      "Wasserpumpe einschalten und Warmwasserhahn öffnen, bis der Boiler gefüllt ist und Wasser blasenfrei fließt."
+    ]
+  },
+  {
+    codes: ["W18H", "W402H", "E18H", "0018", "18", "402"],
+    display: "W18H / W402H",
+    type: "W",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Warmluft-Übertemperatur / Luftstau",
+    steps: [
+      "Prüfen, ob Warmluft-Ausströmer geschlossen oder durch Gepäck/Decken blockiert sind.",
+      "Sicherstellen, dass alle Warmluftrohre an der Heizung angeschlossen und nicht geknickt sind.",
+      "Ansauggitter für die Umluft am Heizgerät freimachen (Staub/Flusen entfernen) und Einbauraum belüften."
+    ]
+  },
+  {
+    codes: ["E150H", "E603H", "150", "603"],
+    display: "E150H / E603H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Sicherheitssperre wegen Überhitzung (Luft oder Wasser > 215 °C)",
+    steps: [
+      "Lufttemperatur- oder Wassertemperaturschalter hat wegen starker Überhitzung ausgelöst.",
+      "Alle Warmluftausströmer öffnen, Umluftansaugung freimachen und Wasserstand im Boiler prüfen.",
+      "Heizung abkühlen lassen und Fehler am CP Plus quittieren (bei E603H ggf. 12V kurz trennen / Service kontaktieren)."
+    ]
+  },
+  {
+    codes: ["W42H", "W412H", "0042", "42", "412"],
+    display: "W42H / W412H",
+    type: "W",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Fenster über dem Abgaskamin geöffnet",
+    steps: [
+      "Das Fenster direkt über oder neben dem Außenwandkamin ist offen (Fensterschalter hat ausgelöst).",
+      "Fenster vollständig schließen und verriegeln, danach läuft die Heizung selbstständig weiter."
+    ]
+  },
+  {
+    codes: ["W24H", "W303H", "W411H", "W302H", "W418H", "E44H", "0024", "24", "303", "411", "302", "418", "44"],
+    display: "W24H / W302H / W303H / W411H / E44H",
+    type: "W",
+    device: "BOTH",
+    deviceLabel: "Gas & Diesel",
+    title: "Unterspannung 12V-Bordbatterie (unter 10,4 V – 10,8 V)",
+    steps: [
+      "Aufbaubatterie ist zu schwach geladen (Spannung bricht beim Startvorgang ein).",
+      "Starke 12V-Verbraucher ausschalten, 230V-Landstrom anschließen oder Fahrzeugmotor starten.",
+      "Batterie laden, Polklemmen/Kontakte prüfen oder alte Bordbatterie erneuern (bei E44H am Drehknopf quittieren)."
+    ]
+  },
+  {
+    codes: ["E43H", "W301H", "W417H", "E540H", "43", "301", "417", "540"],
+    display: "E43H / W301H / W417H / E540H",
+    type: "E",
+    device: "BOTH",
+    deviceLabel: "Gas & Diesel",
+    title: "Überspannung 12V-Netz (über 16,4 V)",
+    steps: [
+      "Ladegerät, Solarregler, Ladebooster oder Lichtmaschine liefert eine zu hohe Spannung.",
+      "230V-Landstrom und Solaranlage testweise vom Bordnetz trennen.",
+      "Nach Normalisierung der Spannung Fehler am CP Plus quittieren und Ladetechnik prüfen lassen."
+    ]
+  },
+  {
+    codes: ["W45H", "E45H", "W407H", "W164H", "45", "407", "164"],
+    display: "W45H / W407H / W164H",
+    type: "W",
+    device: "BOTH",
+    deviceLabel: "Combi E (230V)",
+    title: "Keine 230V-Versorgung (im Elektro-/Mix-Betrieb)",
+    steps: [
+      "Prüfen, ob das Landstromkabel eingesteckt ist und die Sicherung am Stellplatz funktioniert.",
+      "230V-Sicherungsautomat (FI/LS) im Wohnmobil prüfen.",
+      "Überhitzungsschutz 230V an der Heizung zurücksetzen (siehe E632H) oder 230V-Feinsicherung an der Heizung prüfen lassen."
+    ]
+  },
+  {
+    codes: ["E29H", "E624H", "29", "624"],
+    display: "E29H / E624H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Kurzschluss oder zu hohe Stromaufnahme am FrostControl-Heizelement",
+    steps: [
+      "Das optionale 12V-Heizelement am FrostControl-Sicherheits-/Ablassventil hat einen Defekt.",
+      "Stecker des Heizelements am FrostControl abziehen (Heizung funktioniert danach wieder normal, Ventil muss bei Frost aber manuell geschlossen bleiben).",
+      "Defektes FrostControl-Heizelement ersetzen."
+    ]
+  },
+  {
+    codes: ["E621H", "W621H", "E21H", "W21H", "0021", "621", "21"],
+    display: "E621H / W621H / E21H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Raumtemperaturfühler defekt oder Kabelbruch",
+    steps: [
+      "Stecker des Raumtemperaturfühlers (kleiner schwarzer Knopf meist über der Aufbautür) und Anschluss an der Heizung prüfen.",
+      "Widerstand prüfen (Richtwerte: 15 °C = 16,2 kΩ | 20 °C = 12,6 kΩ | 25 °C = 10,0 kΩ).",
+      "Hinweis bei Erstinbetriebnahme: Blinkt E621H, 15 Min. Sperrzeit abwarten und zweimal kurz drücken."
+    ]
+  },
+  {
+    codes: ["W255H", "255"],
+    display: "W255H",
+    type: "W",
+    device: "BOTH",
+    deviceLabel: "Gas & Diesel",
+    title: "Keine Kommunikation zwischen Heizung und CP Plus",
+    steps: [
+      "12V-Hauptschalter am Elektroblock (EBL) / Fahrzeug-Bedienpanel prüfen – hat die Heizung selbst 12V-Strom?",
+      "12V-Gerätesicherung am EBL und an der Truma-Platine prüfen.",
+      "TIN-Steuerkabel (Flachbandkabel mit RJ12-Stecker) an Bedienteil und Heizung auf festen Sitz prüfen."
+    ],
+    lockout: "WICHTIG: Bei W255H KEIN „RESET -> PR SET“ im Servicemenü ausführen! Wenn die Heizung stromlos ist, verschwindet sonst das Heizungsmenü aus dem Display."
+  },
+  {
+    codes: ["E111H", "E131H", "E160H", "E161H", "E162H", "E170H", "111", "131", "160", "161", "162", "170"],
+    display: "E111H / E131H / E160H / E161H / E170H",
+    type: "E",
+    device: "GAS",
+    deviceLabel: "Combi Gas",
+    title: "Interner Elektronikfehler oder Spannungsschwankung beim Zünden",
+    steps: [
+      "12V-Spannungsversorgung unter Last prüfen (Netzteil und Solaranlage testweise trennen).",
+      "Heizung für ca. 2–5 Minuten komplett stromlos machen (12V-Hauptschalter aus oder Heizungssicherung ziehen).",
+      "Danach wieder einschalten. Tritt der Fehler erneut auf, Truma-Service kontaktieren."
+    ]
+  },
+  {
+    codes: ["E122H", "122"],
+    display: "E122H (Diesel) / #122 (Gas)",
+    type: "E",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Kraftstoffmangel / Dieselversorgung unterbrochen",
+    steps: [
+      "Tankfüllstand prüfen (bei niedrigem Stand oder starker Schräglage saugt das Steigrohr Luft an).",
+      "Tank auffüllen und Kraftstoffleitung über die Erstbefüllungsfunktion neu befüllen.",
+      "Über 1.500 m Höhe das Höhenset / die passende Dosierpumpe aktivieren."
+    ],
+    lockout: "Nach zu vielen erfolglosen Startversuchen (5 bis 15 Versuche je nach Baujahr) geht die Dieselheizung in eine Betriebssperre, die nur der Truma-Service aufheben kann."
+  },
+  {
+    codes: ["E121H", "121"],
+    display: "E121H (Diesel)",
+    type: "E",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Unterbrechung in der Dosierpumpe / Temperaturschalter ausgelöst",
+    steps: [
+      "Umluftansaugung freimachen und Belüftung des Einbauraums sicherstellen.",
+      "Über 1.500 m Höhe ein Höhenset verwenden.",
+      "Kabel, Steckverbindungen und Kraftstoff-Dosierpumpe auf Unterbrechung prüfen lassen."
+    ]
+  },
+  {
+    codes: ["W150H", "W151H", "E152H", "W163H", "150", "151", "152", "163"],
+    display: "W150H / W151H / E152H / W163H",
+    type: "W",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Warmluft- oder Wassertemperatur überschritten",
+    steps: [
+      "Heizung ausschalten und vollständig abkühlen lassen.",
+      "Bei W151H / E152H: Wasserbehälter komplett mit Wasser füllen und entlüften.",
+      "Bei W150H / W163H: Warmluftrohre und Umluftansaugung auf Blockaden prüfen."
+    ]
+  },
+  {
+    codes: ["W160H", "W161H", "W170H", "E541H", "160", "161", "170", "541"],
+    display: "W160H / W161H / W170H / E541H",
+    type: "W",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "12V-Unterspannung beim Vorglühen (Diesel)",
+    steps: [
+      "Dieselheizungen benötigen beim Start (Glühstift) besonders viel Strom – bricht die Spannung unter 11,5 V bzw. 10,4 V ein, bricht der Start ab.",
+      "Soforthilfe: Fahrzeugmotor während der Startphase (ca. 4 Minuten) laufen lassen oder 230V-Landstrom anschließen.",
+      "Aufbaubatterie laden oder erneuern."
+    ]
+  },
+  {
+    codes: ["E162H", "162"],
+    display: "E162H (Diesel)",
+    type: "E",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Fenster über dem Abgaskamin geöffnet",
+    steps: [
+      "Das Fenster direkt über dem Außenwandkamin ist offen (Fensterschalter hat ausgelöst).",
+      "Fenster schließen, verriegeln und Fehler am CP Plus quittieren."
+    ]
+  },
+  {
+    codes: ["W423H", "W424H", "423", "424"],
+    display: "W423H / W424H",
+    type: "W",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Erstbefüllung der Kraftstoffleitung ausstehend / aktiv",
+    steps: [
+      "Bei W423H: Erstbefüllung mit einer Heizanforderung von 30 °C am CP Plus starten.",
+      "Bei W424H: Erstbefüllung läuft – Heizung jetzt NICHT ausschalten und 12V-Strom nicht unterbrechen, bis sie automatisch in den Regelbetrieb wechselt."
+    ]
+  },
+  {
+    codes: ["E560H", "E561H", "E565H", "560", "561", "565"],
+    display: "E560H / E561H / E565H",
+    type: "E",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Dieselheizung startet nicht / Betriebssperre nach Fehlstarts",
+    steps: [
+      "Kraftstoffversorgung am Geräteeingang und Tankfüllstand sicherstellen.",
+      "Bei E565H ist ggf. noch ein weiterer Startversuch zur Erstbefüllung möglich.",
+      "Bei E560H / E561H wurde die maximale Anzahl an Startversuchen überschritten (Betriebssperre – Aufhebung durch Truma-Service)."
+    ]
+  },
+  {
+    codes: ["E110H", "E111H", "E131H", "E132H", "E133H", "110", "132", "133"],
+    display: "E110H / E131H / E132H / E133H (Diesel)",
+    type: "E",
+    device: "DIESEL",
+    deviceLabel: "Combi D (Diesel)",
+    title: "Verbindungs-, Fühler- oder Elektronikfehler (Diesel)",
+    steps: [
+      "Steckverbindung des Bedienteilkabels und des Raumtemperaturfühlers prüfen.",
+      "12V-Spannungsversorgung unter Last und Heizelement FrostControl prüfen.",
+      "Heizung 2 Min. stromlos machen; bei anhaltendem Fehler Truma-Service kontaktieren."
+    ]
+  }
+];
+
+const codeInput = document.getElementById("codeInput");
+const clearBtn = document.getElementById("clearBtn");
+const resultsDiv = document.getElementById("results");
+const resultCount = document.getElementById("resultCount");
+let activeFilter = "ALL";
+
+function renderResults(query) {
+  const clean = query.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const filtered = ERROR_CODES.filter(item => {
+    const matchesDevice =
+      activeFilter === "ALL" ||
+      item.device === "BOTH" ||
+      item.device === activeFilter;
+
+    if (!matchesDevice) return false;
+    if (clean === "") return true;
+
+    return (
+      item.codes.some(c => c.includes(clean)) ||
+      item.title.toUpperCase().includes(clean) ||
+      item.steps.some(s => s.toUpperCase().includes(clean))
+    );
+  });
+
+  resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "Eintrag" : "Einträge"} angezeigt`;
+
+  if (filtered.length === 0) {
+    resultsDiv.innerHTML = `
+      <div class="no-results">
+        <strong>Kein direkter Treffer für „${query}“</strong><br><br>
+        Tipp: Prüfe die Ziffernfolge (z. B. 517 statt E517H) oder stelle den Filter oben auf „Alle (Gas &amp; Diesel)“.<br>
+        Hilft nichts, trenne die Heizung für 2 Min. vom 12V-Netz (Reset) oder notiere den Code für den Truma-Service.
+      </div>`;
+    return;
+  }
+
+  resultsDiv.innerHTML = filtered.map(item => {
+    const badgeLabel = item.type === "W" ? "Warnung (Auto-Reset)" : "Fehler (Quittieren)";
+    const stepsHtml = item.steps.map(s => `<li>${s}</li>`).join("");
+    const lockoutHtml = item.lockout ? `<div class="lockout-note">${item.lockout}</div>` : "";
+    return `
+      <div class="card type-${item.type}">
+        <div class="card-header">
+          <span class="code-title">${item.display}</span>
+          <div class="badges-wrap">
+            <span class="badge badge-dev">${item.deviceLabel}</span>
+            <span class="badge badge-${item.type}">${badgeLabel}</span>
+          </div>
+        </div>
+        <div class="cause">${item.title}</div>
+        <div class="solution">
+          <ul>${stepsHtml}</ul>
+        </div>
+        ${lockoutHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+codeInput.addEventListener("input", (e) => renderResults(e.target.value));
+clearBtn.addEventListener("click", () => {
+  codeInput.value = "";
+  renderResults("");
+  codeInput.focus();
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.getAttribute("data-filter");
+    renderResults(codeInput.value);
+  });
+});
+
+document.querySelectorAll(".tag").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const code = btn.getAttribute("data-code");
+    codeInput.value = code;
+    renderResults(code);
+  });
+});
+
+// Minimaler, komplett eigenständiger QR-Code Generator (Version 1-6, Byte-Mode, ECC L)
+const QR = (() => {
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+  function gfMul(a, b) {
+    return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+  }
+
+  function rsGenPoly(deg) {
+    let poly = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGenPoly(ecLen);
+    const res = new Array(data.length + ecLen).fill(0);
+    for (let i = 0; i < data.length; i++) res[i] = data[i];
+    for (let i = 0; i < data.length; i++) {
+      const coef = res[i];
+      if (coef !== 0) {
+        for (let j = 0; j < gen.length; j++) {
+          res[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+    }
+    return res.slice(data.length);
+  }
+
+  const VERSIONS = [
+    null,
+    [26, 19, 7, 1],
+    [44, 34, 10, 1],
+    [70, 55, 15, 1],
+    [100, 80, 20, 1],
+    [134, 108, 26, 1],
+    [172, 136, 18, 2]
+  ];
+
+  const ALIGN = [
+    null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]
+  ];
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let ver = 1;
+    while (ver <= 6 && bytes.length + 2 > VERSIONS[ver][1]) ver++;
+    if (ver > 6) throw new Error("URL zu lang für kompakten QR-Code (max. ~130 Zeichen).");
+
+    const [totalCW, dataCW, ecPerBlock, blocks] = VERSIONS[ver];
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, 8);
+    for (const b of bytes) pushBits(b, 8);
+    pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let byte = 0;
+      for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      data.push(byte);
+    }
+    const pads = [0xec, 0x11];
+    let pIdx = 0;
+    while (data.length < dataCW) {
+      data.push(pads[pIdx % 2]);
+      pIdx++;
+    }
+
+    const blockSize = Math.floor(dataCW / blocks);
+    const dataBlocks = [];
+    const ecBlocks = [];
+    for (let b = 0; b < blocks; b++) {
+      const slice = data.slice(b * blockSize, (b + 1) * blockSize);
+      dataBlocks.push(slice);
+      ecBlocks.push(rsEncode(slice, ecPerBlock));
+    }
+
+    const finalBytes = [];
+    for (let i = 0; i < blockSize; i++) {
+      for (let b = 0; b < blocks; b++) finalBytes.push(dataBlocks[b][i]);
+    }
+    for (let i = 0; i < ecPerBlock; i++) {
+      for (let b = 0; b < blocks; b++) finalBytes.push(ecBlocks[b][i]);
+    }
+
+    const size = ver * 4 + 17;
+    const grid = Array.from({ length: size }, () => new Array(size).fill(null));
+    const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+
+    const setMod = (r, c, val, func = true) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        grid[r][c] = val ? 1 : 0;
+        if (func) isFunc[r][c] = true;
+      }
+    };
+
+    const drawFinder = (r, c) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const onEdge = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+          const inCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+          setMod(r + dr, c + dc, inBox && (onEdge || inCore));
+        }
+      }
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    for (let i = 8; i < size - 8; i++) {
+      setMod(6, i, i % 2 === 0);
+      setMod(i, 6, i % 2 === 0);
+    }
+
+    const al = ALIGN[ver];
+    for (const r of al) {
+      for (const c of al) {
+        if (isFunc[r][c]) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const val = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            setMod(r + dr, c + dc, val);
+          }
+        }
+      }
+    }
+
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) {
+        setMod(8, i, 0);
+        setMod(i, 8, 0);
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      setMod(8, size - 1 - i, 0);
+      setMod(size - 1 - i, 8, 0);
+    }
+    setMod(size - 8, 8, 1);
+
+    let bitIdx = 0;
+    let up = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < size; i++) {
+        const r = up ? size - 1 - i : i;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!isFunc[r][c]) {
+            const byte = finalBytes[bitIdx >> 3] || 0;
+            const bit = (byte >> (7 - (bitIdx & 7))) & 1;
+            const masked = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+            grid[r][c] = masked;
+            bitIdx++;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    const fmt = 0x77c4;
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >> i) & 1;
+      if (i < 6) grid[i][8] = bit;
+      else if (i < 8) grid[i + 1][8] = bit;
+      else grid[size - 15 + i][8] = bit;
+
+      if (i < 8) grid[8][size - 1 - i] = bit;
+      else if (i < 9) grid[8][15 - i] = bit;
+      else grid[8][14 - i] = bit;
+    }
+
+    return grid;
+  }
+
+  return { encode };
+})();
+
+function drawQR(text) {
+  const canvas = document.getElementById("qrCanvas");
+  const ctx = canvas.getContext("2d");
+  try {
+    const grid = QR.encode(text);
+    const size = grid.length;
+    const quiet = 4;
+    const total = size + quiet * 2;
+    const scale = Math.floor(200 / total);
+    const dim = total * scale;
+    canvas.width = dim;
+    canvas.height = dim;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, dim, dim);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c]) {
+          ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+        }
+      }
+    }
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+const urlInput = document.getElementById("urlInput");
+const genQrBtn = document.getElementById("genQrBtn");
+
+genQrBtn.addEventListener("click", () => {
+  const val = urlInput.value.trim();
+  if (!val) {
+    alert("Bitte füge zuerst den Link ein, unter dem du diese Datei gespeichert hast.");
+    return;
+  }
+  drawQR(val);
+});
+
+renderResults("");
+const defaultUrl = window.location.href.startsWith("http")
+  ? window.location.href
+  : "https://support.truma.com/s/article/Fehlercode-Truma-Geraet";
+urlInput.value = defaultUrl;
+drawQR(defaultUrl);
+</script>
+</body>
+</html>
