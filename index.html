@@ -44,6 +44,26 @@
       max-width: 580px;
       margin: 0 auto;
     }
+    .back-bar {
+      margin-bottom: 12px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #1e3a2f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .back-btn:active {
+      transform: scale(0.98);
+    }
     header {
       background: var(--primary);
       color: #fff;
@@ -340,7 +360,7 @@
     }
     @media print {
       body { background: #fff; padding: 0; }
-      header, .search-box, .info-banner, .result-count, #results, .qr-section h2, .qr-section p, .qr-input-group, .btn-print-hide {
+      .back-bar, header, .search-box, .info-banner, .result-count, #results, .qr-section h2, .qr-section p, .qr-input-group, .btn-print-hide {
         display: none !important;
       }
       .qr-section {
@@ -358,6 +378,10 @@
 </head>
 <body>
 <div class="container">
+  <div class="back-bar">
+    <a class="back-btn" href="https://hymicamper.github.io/">← Zurück zum Dashboard</a>
+  </div>
+
   <header>
     <h1>Truma Combi (CP Plus)</h1>
     <p>Erweiterter Offline Fehlercode-Finder (Gas &amp; Diesel)</p>
@@ -403,7 +427,7 @@
     <h2>QR-Code Etikett zum Ausdrucken</h2>
     <p>Sobald du diese App online hochgeladen hast (z. B. GitHub Pages oder eigener Webspace), wird der Link hier automatisch erkannt. Erzeuge den QR-Code und drucke das Etikett für die Heizung aus.</p>
     <div class="qr-input-group">
-      <input type="url" id="urlInput" placeholder="https://dein-name.github.io/truma-hilfe/">
+      <input type="url" id="urlInput" placeholder="https://hymicamper.github.io/truma-hilfe/">
       <button class="btn-primary" id="genQrBtn" type="button">QR-Code aktualisieren</button>
     </div>
     <div class="qr-preview" id="printArea">
@@ -571,7 +595,7 @@ const ERROR_CODES = [
   },
   {
     codes: ["W45H", "E45H", "W407H", "W164H", "45", "407", "164"],
-    display: "W45H / W407H / W164H",
+    display: "W45H / E45H / W407H / W164H",
     type: "W",
     device: "BOTH",
     deviceLabel: "Combi E (230V)",
@@ -823,7 +847,6 @@ document.querySelectorAll(".tag").forEach(btn => {
   });
 });
 
-// Minimaler, komplett eigenständiger QR-Code Generator (Version 1-6, Byte-Mode, ECC L)
 const QR = (() => {
   const EXP = new Uint8Array(512);
   const LOG = new Uint8Array(256);
@@ -1066,7 +1089,7 @@ genQrBtn.addEventListener("click", () => {
 renderResults("");
 const defaultUrl = window.location.href.startsWith("http")
   ? window.location.href
-  : "https://support.truma.com/s/article/Fehlercode-Truma-Geraet";
+  : "https://hymicamper.github.io/truma-hilfe/";
 urlInput.value = defaultUrl;
 drawQR(defaultUrl);
 </script>
